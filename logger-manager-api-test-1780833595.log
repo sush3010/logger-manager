@@ -1,0 +1,130 @@
+== Logger-manager API test: Sun Jun  7 17:29:55 IST 2026 ==
+Log file: logger-manager-api-test-1780833595.log
+\n-- Health checks --
+{
+  "service": "logger-manager",
+  "status": "healthy"
+}
+{
+  "status": "ready"
+}
+\n-- Register service: myapp_1780833595 --
+{
+  "success": true,
+  "data": {
+    "id": "cc213123-1f95-4957-8433-9df9a5219c0e",
+    "name": "myapp_1780833595",
+    "host": "10.0.0.5",
+    "port": 8080,
+    "log_paths": [
+      "/var/log/myapp/*.log"
+    ],
+    "health_url": "",
+    "is_online": true,
+    "last_seen_at": "2026-06-07T11:59:55.859627047Z",
+    "created_at": "2026-06-07T11:59:55.859627047Z",
+    "updated_at": "2026-06-07T11:59:55.859627047Z"
+  }
+}
+\n-- Create log config --
+{
+  "success": false,
+  "error": "create log config: ERROR: null value in column \"output_paths\" of relation \"log_configs\" violates not-null constraint (SQLSTATE 23502)"
+}
+\n-- Ingest single log entry --
+{
+  "success": true,
+  "data": {
+    "message": "log entry accepted"
+  }
+}
+\n-- Ingest batch logs --
+{
+  "success": false,
+  "error": "invalid request body"
+}
+\n-- Query logs for service --
+{
+  "data": [
+    {
+      "id": "c6f4bc0d-a801-4c21-9ce6-f4a6e137f3ba",
+      "service_name": "myapp_1780833595",
+      "level": "info",
+      "message": "hello from myapp_1780833595",
+      "timestamp": "2026-06-07T11:59:55.892506Z",
+      "fields": {
+        "request_id": "r-1780833595"
+      }
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total_count": 1,
+  "total_pages": 1
+}
+\n-- Start collection job --
+{
+  "success": true,
+  "data": {
+    "id": "25e0798a-a9af-45e3-949d-1680626bf94f",
+    "status": "pending",
+    "services": [
+      "myapp_1780833595"
+    ],
+    "output_path": "/var/log/logger-manager/collected/logcollect_20260607_115956_25e0798a",
+    "include_from": "0001-01-01T00:00:00Z",
+    "include_to": "0001-01-01T00:00:00Z",
+    "compress_output": false,
+    "created_at": "2026-06-07T11:59:56.949277256Z",
+    "total_size_bytes": 0
+  }
+}
+\n-- Get collection job 25e0798a-a9af-45e3-949d-1680626bf94f --
+{
+  "success": false,
+  "error": "job not found"
+}
+\n-- List services --
+{
+  "success": true,
+  "data": [
+    {
+      "id": "9107cf85-693c-4723-a3ba-9c15ed6b598a",
+      "name": "myapp",
+      "host": "10.0.0.5",
+      "port": 8080,
+      "log_paths": [
+        "/var/log/myapp/*.log"
+      ],
+      "health_url": "",
+      "is_online": true,
+      "last_seen_at": "2026-06-07T11:53:48.197422Z",
+      "created_at": "2026-06-07T11:53:15.381373Z",
+      "updated_at": "2026-06-07T11:53:48.197422Z"
+    },
+    {
+      "id": "cc213123-1f95-4957-8433-9df9a5219c0e",
+      "name": "myapp_1780833595",
+      "host": "10.0.0.5",
+      "port": 8080,
+      "log_paths": [
+        "/var/log/myapp/*.log"
+      ],
+      "health_url": "",
+      "is_online": true,
+      "last_seen_at": "2026-06-07T11:59:55.859634Z",
+      "created_at": "2026-06-07T11:59:55.859627Z",
+      "updated_at": "2026-06-07T11:59:55.859627Z"
+    }
+  ]
+}
+\n-- Deregister service --
+{
+  "success": true,
+  "data": {
+    "message": "service deregistered"
+  }
+}
+\n-- Delete log config (if created) --
+\n== Done: Sun Jun  7 17:29:56 IST 2026 ==
+Log file saved to logger-manager-api-test-1780833595.log

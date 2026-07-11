@@ -1,0 +1,63 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: loggermgr
+      POSTGRES_PASSWORD: loggermgr_pass
+      POSTGRES_DB: loggermanager
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  kafka:
+    image: apache/kafka:4.1.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+    ports:
+      - "9093:9092"
+
+  fluentd:
+    image: fluent/fluentd:v1.16-1
+    platform: linux/amd64
+    ports:
+      - "24224:24224"
+      - "24224:24224/udp"
+    volumes:
+      - ./deploy/fluentd/fluent.conf:/fluentd/etc/fluent.conf
+      - fluentd-logs:/fluentd/log
+
+  logger-manager:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8090:8090"
+    environment:
+      SERVER_PORT: "8090"
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: loggermgr
+      DB_PASSWORD: loggermgr_pass
+      DB_NAME: loggermanager
+      KAFKA_BROKERS: kafka:9092
+      FLUENTD_ENABLED: "true"
+      FLUENTD_HOST: fluentd
+      FLUENTD_PORT: "24224"
+    depends_on:
+      - postgres
+      - kafka
+      - fluentd
+
+volumes:
+  pgdata:
+  fluentd-logs:
